@@ -128,15 +128,19 @@ Default branch: `main`
 
 ### Netlify (frontend only)
 
+**Live site:** https://animated-stroopwafel-d111ef.netlify.app  
+
 Netlify hosts **`apps/web`** (see `netlify.toml`).  
 The **FastAPI API cannot run on Netlify**. For learning:
 
-1. Deploy the web app on Netlify  
+1. Open the live site above  
 2. Run the API locally (or later on Render/Railway/Fly)  
 3. Set Netlify env `NEXT_PUBLIC_API_URL` to that API origin  
-4. Set API env `WEB_ORIGIN` to your Netlify URL (CORS)
+4. Set API env `WEB_ORIGIN` to `https://animated-stroopwafel-d111ef.netlify.app` (CORS)
 
-Without a reachable API, the Netlify site still loads, but login/practice will fail until the API is available.
+Without a reachable API, the Netlify UI still loads, but login/practice will fail until the API is available.
+
+Admin: https://app.netlify.com/projects/animated-stroopwafel-d111ef
 
 ### Secrets
 
