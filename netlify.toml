@@ -1,0 +1,14 @@
+# Vaani frontend (Next.js) on Netlify.
+# FastAPI lives elsewhere — set NEXT_PUBLIC_API_URL in Netlify env vars.
+
+[build]
+  base = "apps/web"
+  command = "pnpm install && pnpm build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[build.environment]
+  NODE_VERSION = "22"
+  PNPM_VERSION = "9"

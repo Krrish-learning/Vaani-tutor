@@ -1,0 +1,12 @@
+---
+description: Vaani project rules
+alwaysApply: true
+---
+- Read BRIEF.md before major work. Follow its phases. Never skip ahead.
+- This is a learning project: explain what and why before and after changes, in simple English.
+- Small steps. Stop after each phase and wait for approval.
+- TypeScript strict on web. Type hints and Pydantic on API.
+- The coach only improves the user's communication. Do not turn it into a general chatbot.
+- LLM output must be validated JSON. Never trust raw model text in the UI.
+- Never store audio. Never commit secrets. Model name comes from env.
+- Update docs/LEARNING_LOG.md after every phase.
