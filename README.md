@@ -1,37 +1,89 @@
 # Vaani
 
-Speak your thoughts. Get sharper every day.
+**Speak your thoughts. Get sharper every day.**
 
-Voice-first communication coach for clarity, structure, brevity, and confidence — built for learners who may think in Hindi or Hinglish.
+Vaani is a voice-first communication coach. It helps you speak more clearly and confidently — not by teaching grammar lectures, but by training clarity, structure, brevity, and natural phrasing. It works well if you think in Hindi or Hinglish.
 
-See [`BRIEF.md`](BRIEF.md) for product rules and phase history. All 9 phases are implemented in this repo.
+This repo is built as a **learning project**: read [`BRIEF.md`](BRIEF.md), follow the phases in [`docs/LEARNING_LOG.md`](docs/LEARNING_LOG.md), and explore how a real full-stack AI product is wired.
 
-## Stack
+---
 
-- **Web:** Next.js (App Router) + TypeScript + Tailwind + Zustand
-- **API:** FastAPI + Pydantic v2 + SQLAlchemy 2 + Alembic + JWT
-- **Coach:** LiteLLM Router via `CoachProvider` (multi-provider primary + fallbacks; mock coach if no provider keys)
-- **Speech:** Browser Web Speech API (STT) + `speechSynthesis` (TTS), behind swappable interfaces
+## What you can do
 
-## Quick start (local)
+1. Register / log in  
+2. Practice a scenario (interview, project explanation, raise ask, free talk, or custom)  
+3. Speak or type an answer  
+4. Get **one top fix**, a better rewrite, scores, and optional voice reply  
+5. Track patterns over time and run short drills on `/progress`  
+6. Delete all your data anytime  
 
-```bash
-cp .env.example .env
-# Optional: set provider keys (ANTHROPIC_API_KEY / OPENAI_API_KEY / …) for the real coach.
-# Leave empty to use the mock coach. Fallbacks are configured via COACH_FALLBACK_MODELS.
+**Privacy:** audio is never stored. Only text, scores, and pattern tags are saved.
+
+---
+
+## Repository layout
+
+```
+Vaani-tutor/
+├── BRIEF.md                 # Product brief + build phases
+├── docs/
+│   ├── ARCHITECTURE.md      # How the pieces connect
+│   └── LEARNING_LOG.md      # What each phase taught
+├── apps/
+│   ├── web/                 # Next.js frontend (Netlify)
+│   └── api/                 # FastAPI backend (run locally / own host)
+├── docker-compose.yml
+├── netlify.toml             # Netlify build for apps/web
+└── .env.example             # Safe template (never commit real .env)
 ```
 
-### API
+---
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Web | Next.js (App Router), TypeScript, Tailwind, Zustand |
+| API | FastAPI, Pydantic v2, SQLAlchemy 2, Alembic, JWT |
+| Coach | LiteLLM Router (`CoachProvider`) with primary + fallback models |
+| Speech | Browser Web Speech API (STT) + `speechSynthesis` (TTS) |
+| Local DB | SQLite (Postgres-ready via `DATABASE_URL`) |
+
+If no LLM API keys are set, Vaani uses a **mock coach** so you can still practice the UI and flows.
+
+---
+
+## Learn by running locally
+
+### 1. Clone and env
+
+```bash
+git clone https://origin.cursor.com/krrish-learning/Vaani-tutor.git
+cd Vaani-tutor
+cp .env.example .env
+```
+
+Optional in `.env`:
+
+- `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` — real coach + fallbacks  
+- `COACH_PRIMARY_MODEL` / `COACH_FALLBACK_MODELS` — LiteLLM model ids  
+- Leave keys empty to use the mock coach  
+
+### 2. Start the API
 
 ```bash
 cd apps/api
 py -3 -m venv .venv
+# Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Web (new terminal)
+- Health: http://localhost:8000/api/health  
+- Docs: http://localhost:8000/api/docs  
+
+### 3. Start the web app
 
 ```bash
 cd apps/web
@@ -39,18 +91,16 @@ pnpm install
 pnpm dev
 ```
 
-- App: http://localhost:3000  
-- Health: http://localhost:8000/api/health  
-- API docs: http://localhost:8000/api/docs  
+Open **http://localhost:3000** (use localhost for the mic — not a LAN IP).
 
-## Docker Compose
-
-Requires Docker Desktop.
+### 4. Docker (optional)
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
+
+---
 
 ## Tests
 
@@ -60,24 +110,57 @@ cd apps/api
 .\.venv\Scripts\Activate.ps1
 pytest
 
-# Web (unit)
+# Web
 cd apps/web
 pnpm test
+pnpm lint
+pnpm build
 ```
 
-## Main flows to try
+---
 
-1. Register at `/register`
-2. Open `/practice`, pick a scenario, type or speak an answer
-3. Read **Fix this first**, use **Hear it, then repeat it**
-4. Open `/progress` for trends and create a drill
-5. Use **Delete my data** when you want a clean slate
+## Deployment notes (learning)
 
-## Privacy
+### Git
 
-- Audio is never stored
-- Only transcripts, scores, and pattern tags are saved
-- `DELETE /api/me/data` removes the account and related rows
+Remote: `https://origin.cursor.com/krrish-learning/Vaani-tutor.git`  
+Default branch: `main`
+
+### Netlify (frontend only)
+
+Netlify hosts **`apps/web`** (see `netlify.toml`).  
+The **FastAPI API cannot run on Netlify**. For learning:
+
+1. Deploy the web app on Netlify  
+2. Run the API locally (or later on Render/Railway/Fly)  
+3. Set Netlify env `NEXT_PUBLIC_API_URL` to that API origin  
+4. Set API env `WEB_ORIGIN` to your Netlify URL (CORS)
+
+Without a reachable API, the Netlify site still loads, but login/practice will fail until the API is available.
+
+### Secrets
+
+- Never commit `.env`  
+- Use `.env.example` as the template  
+- Put provider keys only in local env or host dashboards  
+
+---
+
+## Key concepts to explore
+
+| Topic | Where to look |
+|---|---|
+| Coach JSON contract | `apps/api/app/schemas/coach.py` |
+| LiteLLM routing / fallbacks | `apps/api/app/services/coach/routing.py` |
+| Prompt rules | `apps/api/app/services/coach/prompts.py` |
+| Practice state machine | `apps/web/src/store/practiceStore.ts` |
+| Mic / STT | `apps/web/src/lib/stt.ts` |
+| Pattern memory | `apps/api/app/services/patterns.py` |
+| Design tokens | `apps/web/src/styles/globals.css` |
+
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/LEARNING_LOG.md`](docs/LEARNING_LOG.md).
+
+---
 
 ## Env reference
 
@@ -90,6 +173,12 @@ pnpm test
 | `COACH_MODEL` | Legacy primary id (used if primary unset) |
 | `DATABASE_URL` | SQLAlchemy URL |
 | `JWT_SECRET` | Sign JWTs (change in production) |
-| `WEB_ORIGIN` | Allowed CORS origin |
+| `WEB_ORIGIN` | Allowed CORS origin (must match the web URL) |
 | `DAILY_TURN_LIMIT` | Per-user daily answer cap |
 | `NEXT_PUBLIC_API_URL` | Browser → API base URL |
+
+---
+
+## License / purpose
+
+Built for hands-on learning of full-stack AI product engineering. Follow the brief, keep steps small, and update the learning log when you change behavior.
