@@ -5,7 +5,7 @@
   base = "apps/web"
   # Prefer existing lockfile + pnpm. Install is skipped when node_modules already present
   # (local CLI); Netlify CI always starts clean so install runs there.
-  command = "pnpm install && pnpm build"
+  command = "pnpm config set dangerouslyAllowAllBuilds true && pnpm install && pnpm build"
   publish = ".next"
 
 [[plugins]]
