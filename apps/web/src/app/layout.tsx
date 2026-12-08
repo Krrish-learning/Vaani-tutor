@@ -1,20 +1,7 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Hind } from "next/font/google";
 import { AppHeader } from "@/components/AppHeader";
 import { ThemeHydrator } from "@/components/ThemeHydrator";
 import "@/styles/globals.css";
-
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["700", "800"],
-});
-
-const body = Hind({
-  subsets: ["latin", "devanagari"],
-  variable: "--font-body",
-  weight: ["400", "500"],
-});
 
 export const metadata: Metadata = {
   title: "Vaani",
@@ -27,8 +14,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className={`${body.className} antialiased`}>
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Hind:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="antialiased">
         <ThemeHydrator />
         <AppHeader />
         {children}
