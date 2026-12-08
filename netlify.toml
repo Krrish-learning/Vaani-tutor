@@ -3,8 +3,9 @@
 
 [build]
   base = "apps/web"
-  # npm avoids local pnpm "ignored builds" policy issues during CLI deploys.
-  command = "npm install && npm run build"
+  # Prefer existing lockfile + pnpm. Install is skipped when node_modules already present
+  # (local CLI); Netlify CI always starts clean so install runs there.
+  command = "pnpm install && pnpm build"
   publish = ".next"
 
 [[plugins]]
@@ -12,3 +13,4 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  PNPM_FLAGS = "--frozen-lockfile=false"

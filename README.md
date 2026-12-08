@@ -126,21 +126,24 @@ pnpm build
 Remote: `https://origin.cursor.com/krrish-learning/Vaani-tutor.git`  
 Default branch: `main`
 
-### Netlify (frontend only)
+### Netlify (frontend) + Render (API)
 
-**Live site:** https://animated-stroopwafel-d111ef.netlify.app  
+**Live frontend:** https://animated-stroopwafel-d111ef.netlify.app  
 
-Netlify hosts **`apps/web`** (see `netlify.toml`).  
-The **FastAPI API cannot run on Netlify**. For learning:
+| Piece | Host |
+|---|---|
+| Web (`apps/web`) | Netlify |
+| API (`apps/api`) | **Render** (see `render.yaml` + [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md)) |
+| Database | Render Postgres |
 
-1. Open the live site above  
-2. Run the API locally (or later on Render/Railway/Fly)  
-3. Set Netlify env `NEXT_PUBLIC_API_URL` to that API origin  
-4. Set API env `WEB_ORIGIN` to `https://animated-stroopwafel-d111ef.netlify.app` (CORS)
+Quick path:
 
-Without a reachable API, the Netlify UI still loads, but login/practice will fail until the API is available.
+1. Deploy API on Render with the Blueprint / steps in [`docs/RENDER_DEPLOY.md`](docs/RENDER_DEPLOY.md)  
+2. Set Netlify `NEXT_PUBLIC_API_URL` to `https://YOUR-API.onrender.com`  
+3. Redeploy Netlify  
+4. Register and practice on the live site  
 
-Admin: https://app.netlify.com/projects/animated-stroopwafel-d111ef
+Admin (Netlify): https://app.netlify.com/projects/animated-stroopwafel-d111ef
 
 ### Secrets
 

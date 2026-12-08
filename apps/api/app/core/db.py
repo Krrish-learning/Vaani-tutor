@@ -7,10 +7,21 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
 
-settings = get_settings()
 
-connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
-engine = create_engine(settings.database_url, connect_args=connect_args)
+def normalize_database_url(url: str) -> str:
+    """Render/Heroku often give postgres:// — SQLAlchemy needs a postgresql driver URL."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg2://" + url[len("postgres://") :]
+    if url.startswith("postgresql://") and "+psycopg" not in url:
+        return "postgresql+psycopg2://" + url[len("postgresql://") :]
+    return url
+
+
+settings = get_settings()
+database_url = normalize_database_url(settings.database_url)
+
+connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+engine = create_engine(database_url, connect_args=connect_args, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
@@ -27,8 +38,7 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create tables for local/dev (Alembic also covers this)."""
-    # Import models so metadata is populated.
+    """Create tables for local/dev and first cloud boot."""
     from app import models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)

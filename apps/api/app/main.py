@@ -31,9 +31,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Comma-separated origins, e.g. Netlify URL + localhost for learning.
+cors_origins = [origin.strip() for origin in settings.web_origin.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.web_origin],
+    allow_origins=cors_origins or ["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
